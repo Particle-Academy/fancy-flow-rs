@@ -57,10 +57,22 @@ use fancy_flow::RunIdentity;
 /// kind-declaration-surface 19 (+ the one documented skip, 0202), graph-runs 23,
 /// port-activation 12, run-diagnostics 14, durable-dispatch 14 -- nothing failed.
 ///
+/// Moved 0.32.0 -> 0.64.0 on 2026-12-17. In between, `flow/graph-runs` grew
+/// from 31 to 42 rows (all pass, on both drivers; 32 of 42 compare outputs
+/// durably) and `flow/config-admission` (0.42.0/0.43.0) named Rust's
+/// `validate_config` without this crate running it; it now does, 9 rows plus the
+/// three the table itself skips for Rust (0007-0009, type checks). The other
+/// new tables (`flow/template-references`, `expr/limits`, `shared/strings` and
+/// the non-flow suites) list no Rust implementation. Every table was re-run
+/// against the `v0.64.0` tag: satisfies-range 17, expr 26, flow-run-identity
+/// 25, kind-declaration-surface 19 (+1 skip, 0202), config-admission 9 (+3
+/// skips), graph-runs 42, port-activation 12, run-diagnostics 14,
+/// durable-dispatch 14 -- nothing failed.
+///
 /// `Cargo.toml` pulls `tag = "v<this>"`. Move the two together, and only after
 /// re-running the tables; `cargo_pulls_the_fixture_tag_this_suite_pins` fails
 /// otherwise. A pin that follows disk asserts nothing.
-const PINNED_SUITE_VERSION: &str = "0.32.0";
+const PINNED_SUITE_VERSION: &str = "0.64.0";
 
 #[test]
 fn the_pinned_fixture_version_is_the_one_on_disk() {
@@ -484,5 +496,60 @@ fn kind_declaration_surface_matches_every_peer() {
     assert_eq!(
         summary.skipped, 1,
         "exactly one row is skipped, and it states why"
+    );
+}
+
+#[test]
+fn config_admission_matches_every_peer() {
+    // The table names `fancy_flow::NodeKindRegistry::validate_config` as the
+    // Rust implementation, and since fancy-conformance 0.43.0 it drops the Rust
+    // skip on 0006 and adds 0010-0012 for Rust -- but until this runner nothing
+    // in this crate ran it, so those rows were a claim nobody checked.
+    //
+    // KEYS, not messages: this crate words its issues differently from the
+    // peers, and the table deliberately does not pin prose.
+    let mut registry = NodeKindRegistry::new();
+    builtin::register(&mut registry, true);
+
+    let summary = run_table("flow/config-admission", Language::Rust, None, |case| {
+        let input = case.input();
+        let kind_id = input
+            .get("kind")
+            .and_then(Value::as_str)
+            .ok_or_else(|| alloc_string("case declares no kind"))?;
+        if registry.get(kind_id).is_none() {
+            return Err(format!("builtin `{kind_id}` is not registered"));
+        }
+        let config = input
+            .get("config")
+            .and_then(Value::as_object)
+            .cloned()
+            .unwrap_or_default();
+
+        let keys = registry
+            .validate_config(kind_id, &config)
+            .into_iter()
+            .map(|issue| Value::from(issue.key.as_str()))
+            .collect();
+
+        let mut out = Map::new();
+        out.insert("issueKeys", Value::Array(keys));
+        Ok(Value::Object(out))
+    })
+    .expect("the shared suite must load; a missing checkout is a FAILURE, not a skip");
+
+    // 9 of 12: 0007, 0008 and 0009 are skipped for Rust BY THE TABLE, each with
+    // its reason (validate_config is deliberately shallow and type-checks no
+    // value or row). Counted here rather than hidden by relaxing expect_green.
+    println!("{}", format_summary(&summary));
+    assert!(
+        summary.ok,
+        "{} diverges from the shared table",
+        summary.suite
+    );
+    assert_eq!(summary.passed, 9, "every runnable case must actually run");
+    assert_eq!(
+        summary.skipped, 3,
+        "exactly three rows are skipped, and each states why"
     );
 }

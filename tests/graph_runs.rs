@@ -85,7 +85,7 @@ fn the_rust_engine_reproduces_every_golden_graph_run() {
         summary.ok,
         "the Rust engine diverges from the shared graph goldens"
     );
-    assert_eq!(summary.passed, 31, "every case must actually run");
+    assert_eq!(summary.passed, 42, "every case must actually run");
     assert_eq!(summary.skipped, 0, "no case is skipped for Rust");
 }
 
@@ -94,7 +94,7 @@ fn the_suite_is_the_one_the_other_runtimes_assert() {
     // A vacuity guard. If this file ever pointed at an empty or renamed suite,
     // the test above would pass by running nothing.
     let rows = cases("flow/graph-runs", None).expect("suite loads");
-    assert_eq!(rows.len(), 31);
+    assert_eq!(rows.len(), 42);
 
     let ids: Vec<&str> = rows.iter().map(fancy_conformance::Case::id).collect();
     assert!(

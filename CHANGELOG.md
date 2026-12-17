@@ -10,6 +10,17 @@ promising otherwise until 1.0.
 
 ## [Unreleased]
 
+### Changed
+
+- **fancy-conformance pinned at v0.64.0 (was v0.32.0)**, the Cargo tag and
+  `PINNED_SUITE_VERSION` together. Every table was re-run against the tag and
+  nothing failed: `flow/graph-runs` grew from 31 to 42 rows, all passing in the
+  single-process run and the durable parity run. The `flow/config-admission`
+  table, which names this crate's `NodeKindRegistry::validate_config`, is now
+  run here: 9 rows pass and 3 (0007-0009, value type checks) are skipped for
+  Rust by the table itself, with its stated reason. Test-only; no code or
+  public API changed. **What to do:** nothing.
+
 ### Fixed
 
 - **`for_each` now says what a `results` entry looks like.** Each entry is

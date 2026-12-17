@@ -169,8 +169,8 @@ Each has a doc comment at the point of divergence.
 
 ## Parity is a test result, not a claim
 
-**Eight** shared tables from `particle-academy/fancy-conformance` run through
-its Rust loader: four in `tests/conformance.rs`, `flow/graph-runs` in
+**Nine** shared tables from `particle-academy/fancy-conformance` run through
+its Rust loader: five in `tests/conformance.rs` (including `flow/config-admission`), `flow/graph-runs` in
 `tests/graph_runs.rs`, `flow/run-diagnostics` in `tests/run_diagnostics.rs`,
 `flow/port-activation` in `tests/port_activation.rs`,
 and `flow/durable-dispatch` in `tests/durable_conformance.rs` — which also runs
@@ -263,7 +263,7 @@ four tables" while the fifth was not being counted at all.
 
 **The fixture set is pinned by a git TAG, because `Cargo.lock` is not
 tracked.** This is a library, so the lock stays gitignored and the dependency
-line is the only pin there is: `fancy-conformance` is `tag = "v0.31.0"`, and
+line is the only pin there is: `fancy-conformance` is `tag = "v0.64.0"`, and
 `tests/conformance.rs` holds the same version as `PINNED_SUITE_VERSION`. It was
 `branch = "main"` until 2026-09-13, which meant a fresh clone and every CI run
 resolved whatever `main` was that day — two machines could assert against
