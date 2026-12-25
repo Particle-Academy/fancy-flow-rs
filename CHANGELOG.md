@@ -23,6 +23,13 @@ promising otherwise until 1.0.
 
 ### Fixed
 
+- **Catalogue examples are ones the engine can evaluate.** One was not: `transform` expression mode. They used object
+  literals or operators, but `{{ }}` resolves one path and nothing else, so a
+  copied example gave the node nothing and reported nothing. The examples are now
+  plain paths, the descriptions say how to build an object (a `transform` in
+  fields mode), and a test evaluates every example. Text only: evaluation is
+  unchanged. **What to do:** if a workflow copied one of them, that field has been
+  empty; build the object in a `transform` step and point the field at it.
 - **`for_each` now says what a `results` entry looks like.** Each entry is
   that iteration's node outputs keyed by node id, so a lane node's field is
   `results.0.<node-id>.<field>`, and a failed item's entry is null (its error

@@ -307,8 +307,8 @@ pub fn kinds() -> Vec<NodeKind> {
                     ])
                     .default(blank_transform_row()),
                 ConfigField::new("expression", "expression", "Expression (advanced)")
-                    .describe("Used when the mode above is set to one expression.")
-                    .example("{{ { id: $json.id, name: $json.first + ' ' + $json.last } }}"),
+                    .describe("Used when the mode above is set to one expression. It is one {{ path }}: object literals and operators are not evaluated. To build an object, use the fields mode.")
+                    .example("{{ $json.user }}"),
             ]),
     );
     out.push(
