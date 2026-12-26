@@ -79,7 +79,8 @@ pub struct RunOptions<'a> {
     pub timeout: Option<Timeout<'a>>,
     /// Cooperative cancellation, checked before each node.
     pub signal: Option<&'a AbortSignal>,
-    /// Inputs seeded to entry nodes, keyed by node id then port.
+    /// What each entry node receives, keyed by node id: the fields themselves, as
+    /// a real start sends them, not wrapped in a port name like `out`.
     pub initial_inputs: BTreeMap<String, Map>,
     /// Outputs of nodes already completed in a prior run, keyed by node id.
     ///

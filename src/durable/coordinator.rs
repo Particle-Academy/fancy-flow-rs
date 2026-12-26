@@ -278,7 +278,8 @@ impl<'a, S: NodeClaimStore> Coordinator<'a, S> {
         self
     }
 
-    /// Seed entry nodes' inputs, keyed by node id then port.
+    /// What each entry node receives, keyed by node id: the fields themselves,
+    /// not wrapped in a port name.
     #[must_use]
     pub fn with_initial_inputs(mut self, initial_inputs: BTreeMap<String, Map>) -> Self {
         self.initial_inputs = initial_inputs;

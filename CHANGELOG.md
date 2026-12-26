@@ -23,6 +23,7 @@ promising otherwise until 1.0.
 
 ### Fixed
 
+- **Docs:** `initial_inputs` is described as the fields each entry node receives, keyed by node id. The old text said "node id then port", which read as if the data had to be wrapped in a port name; a path built that way is empty for a real start. Text only; nothing to do.
 - **Catalogue examples are ones the engine can evaluate.** One was not: `transform` expression mode. They used object
   literals or operators, but `{{ }}` resolves one path and nothing else, so a
   copied example gave the node nothing and reported nothing. The examples are now
