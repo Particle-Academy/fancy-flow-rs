@@ -6,7 +6,6 @@
 
 use alloc::rc::Rc;
 use alloc::string::ToString;
-use alloc::vec::Vec;
 
 use fancy_json::{Map, Value};
 
@@ -74,26 +73,58 @@ impl crate::executors::Executor for LlmCall {
 ///
 /// Renamed from `llm_branch`. That rename is survivable only because every
 /// previous spelling stays registered as an alias.
-#[derive(Debug, Default)]
-pub struct LlmRouter;
+pub struct LlmRouter {
+    client: Rc<dyn crate::capabilities::LlmClient>,
+}
+
+impl LlmRouter {
+    /// Bind routing to a host-supplied client without importing a provider.
+    #[must_use]
+    pub fn new(client: Rc<dyn crate::capabilities::LlmClient>) -> Self {
+        Self { client }
+    }
+}
+
+impl Default for LlmRouter {
+    fn default() -> Self {
+        Self::new(Rc::new(crate::capabilities::FirstRouteClient))
+    }
+}
 
 impl crate::executors::Executor for LlmRouter {
     fn execute(&self, ctx: &mut ExecutionContext<'_>) -> Result<Value, RunAborted> {
-        let routes: Vec<String> = ctx
-            .option("routes")
-            .and_then(Value::as_array)
-            .map(|items| {
-                items
-                    .iter()
-                    .filter_map(|item| item.as_str().map(ToString::to_string))
-                    .collect()
-            })
-            .unwrap_or_default();
-
-        let port = routes
-            .first()
-            .cloned()
-            .unwrap_or_else(|| "default".to_string());
+        let routes = crate::capabilities::route_definitions(ctx.option("routes"));
+        if routes.is_empty() {
+            return Err(ctx.abort("llm_router has no routes configured"));
+        }
+        let request = crate::capabilities::LlmRouteRequest {
+            prompt: ctx.option("prompt").and_then(Value::as_str).map_or_else(
+                || fancy_json::to_string(&Value::Object(ctx.inputs().clone())),
+                ToString::to_string,
+            ),
+            input: ctx.inputs().clone(),
+            routes,
+            options: ctx.config().clone(),
+        };
+        let choice = self.client.choose(&request);
+        let mut port = choice
+            .as_ref()
+            .map_or_else(String::new, |choice| choice.port.clone());
+        let mut reason = choice.map_or_else(String::new, |choice| choice.reason);
+        if !request.routes.iter().any(|route| route.port == port) {
+            let safe = if ctx.option("fallback") == Some(&Value::Bool(false)) {
+                request.routes[0].port.clone()
+            } else {
+                "fallback".to_string()
+            };
+            let node_id = ctx.node().id.clone();
+            ctx.emit(crate::runtime::RunEvent::log(crate::runtime::LogLevel::Warn,
+                &alloc::format!("llm_router: model returned \"{port}\", which is not a declared route. Routing to \"{safe}\"."), Some(&node_id)));
+            if reason.is_empty() {
+                reason = alloc::format!("unrecognised route \"{port}\"");
+            }
+            port = safe;
+        }
 
         // The ENVELOPE, matching the PHP and Python twins and the TypeScript
         // contract: `{ route, reason, input }` on the chosen port, not the bare
@@ -108,8 +139,8 @@ impl crate::executors::Executor for LlmRouter {
         // `only`, not `branch`: the peers activate exactly the chosen port.
         let mut out = Map::new();
         out.insert("route", Value::from(port.as_str()));
-        out.insert("reason", Value::from(""));
-        out.insert("input", ctx.input_or_all());
+        out.insert("reason", Value::from(reason));
+        out.insert("input", Value::Object(ctx.inputs().clone()));
 
         Ok(Port::only(&port, Value::Object(out)))
     }

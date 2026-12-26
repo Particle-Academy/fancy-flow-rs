@@ -241,6 +241,12 @@ cargo fmt --check
 cargo build --no-default-features --target thumbv7em-none-eabi
 ```
 
+For an unpublished fixture branch, set `FANCY_CONFORMANCE_ROOT` to its checkout
+and run `cargo run --example graph_conformance`. This uses the same consumer as
+the pinned graph-run tests, accepts fixture `workflows` and `routeChoice` host
+data, compares every full output against the shared loader and refuses an empty
+suite or a skipped row. It does not change the published fixture pin.
+
 `FANCY_CONFORMANCE_ROOT` overrides the sibling-repo discovery when the
 conformance checkout is somewhere unusual.
 

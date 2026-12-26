@@ -14,61 +14,11 @@
 //! the kind fallback and disagrees on a case nobody changed.
 
 use fancy_conformance::{cases, format_summary, run_table, Language};
-use fancy_json::{Map, Value};
+use fancy_json::Value;
 
-use fancy_flow::nodes::support::ExecutorDeps;
-use fancy_flow::registry::builtin;
-use fancy_flow::{FlowRunner, NodeKindRegistry, RunOptions};
-
-/// Run one case's graph exactly as the manifest specifies.
-fn run_case(input: &Value) -> Result<Value, String> {
-    let schema = input.get("schema").ok_or("case has no schema")?;
-
-    // A LOCAL registry, exactly as the PHP and Python harnesses do — and it is
-    // NOT handed to the runner. See the module docs.
-    let mut kinds = NodeKindRegistry::new();
-    builtin::register(&mut kinds, true);
-
-    let imported = fancy_flow::import_workflow(schema, true, &kinds);
-
-    let mut options = RunOptions::new();
-    if let Some(seeds) = input.get("initialInputs").and_then(Value::as_object) {
-        for (node_id, seeded) in seeds.iter() {
-            let seeded = seeded.as_object().cloned().unwrap_or_default();
-            options.initial_inputs.insert(node_id.into(), seeded);
-        }
-    }
-
-    let deps = ExecutorDeps::default();
-    let executors = builtin::executors(&deps);
-
-    let result = FlowRunner::new()
-        .run(&imported.graph, &executors, &options)
-        .map_err(|cancelled| alloc_string(&cancelled.reason))?;
-
-    // The shape the golden compares against: outputs on success, the exact
-    // error on failure. Never both, never neither — which is what tells the
-    // comparison which question it is asking.
-    let mut out = Map::new();
-    out.insert("ok", Value::Bool(result.ok));
-    if result.ok {
-        let mut outputs = Map::new();
-        for (node_id, value) in &result.outputs {
-            outputs.insert(node_id.as_str(), value.clone());
-        }
-        out.insert("outputs", Value::Object(outputs));
-    } else {
-        out.insert(
-            "error",
-            Value::from(result.error.unwrap_or_default().as_str()),
-        );
-    }
-    Ok(Value::Object(out))
-}
-
-fn alloc_string(text: &str) -> String {
-    String::from(text)
-}
+#[path = "support/graph_run.rs"]
+mod graph_run;
+use graph_run::run_case;
 
 #[test]
 fn the_rust_engine_reproduces_every_golden_graph_run() {

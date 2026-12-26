@@ -12,6 +12,8 @@ promising otherwise until 1.0.
 
 ### Changed
 
+- `llm_router` now uses `ExecutorDeps::router`, with a deterministic `FirstRouteClient` default. Hosts can implement `LlmClient::choose` to inspect route descriptions and complete inputs and return a decision with a reason; existing `choose_route` implementations remain supported. Code constructing the old unit `LlmRouter` should use `LlmRouter::default()` or `LlmRouter::new(client)`, and explicit `ExecutorDeps` literals should supply `router` or use `..Default::default()`.
+
 - Tests: the fancy-conformance pin moved from 0.70.0 to 0.71.0 (dev-only). No runtime change; nothing to do.
 - Tests: the fancy-conformance pin moved from 0.64.0 to 0.70.0 (dev-only). No runtime change; nothing to do.
 - **fancy-conformance pinned at v0.64.0 (was v0.32.0)**, the Cargo tag and
@@ -24,6 +26,9 @@ promising otherwise until 1.0.
   public API changed. **What to do:** nothing.
 
 ### Fixed
+
+- Accept both string and `{port, description}` routes, preserve the whole input map in the routed `{route, reason, input}` value, and warn and use the configured fallback for an unoffered choice. Empty route lists now refuse instead of silently choosing `default`.
+- Match the other runtimes' `subflow` output envelopes: `output` publishes on `out`, `stream` on `stream`, and `both` retains bare child outputs for the declared ports. Explicit child input mappings are honored; otherwise entry nodes inherit the parent's complete inputs. Active edges without a target handle also expose their source node ID without replacing a seeded key. Named handles stay explicit.
 
 - **Docs:** `initial_inputs` is described as the fields each entry node receives, keyed by node id. The old text said "node id then port", which read as if the data had to be wrapped in a port name; a path built that way is empty for a real start. Text only; nothing to do.
 - **Catalogue examples are ones the engine can evaluate.** One was not: `transform` expression mode. They used object

@@ -118,24 +118,11 @@ fn switch_case_ports(config: &Map) -> Vec<String> {
 
 /// One port per declared route, plus `fallback` unless it is switched off.
 ///
-/// A route is `{ "port": "..." }`, the shape every peer authors. A bare string
-/// is accepted too, and that is a divergence rather than a courtesy: this
-/// crate's offline `llm_router` executor reads `routes` as a list of port names,
-/// so without it an ordinary graph written for that executor would have its
-/// untaken routes reported as impossible.
+/// Use the executor's parser so string and object routes agree with diagnostics.
 fn llm_router_ports(config: &Map) -> Vec<String> {
-    let Some(routes) = config.get("routes").and_then(Value::as_array) else {
-        return Vec::new();
-    };
-
     let mut ports: Vec<String> = Vec::new();
-    for route in routes {
-        let port = route
-            .as_str()
-            .or_else(|| route.get("port").and_then(Value::as_str));
-        if let Some(port) = port.filter(|port| !port.is_empty()) {
-            dedup_push(&mut ports, port.to_string());
-        }
+    for port in crate::capabilities::declared_routes(config.get("routes")) {
+        dedup_push(&mut ports, port);
     }
     if ports.is_empty() {
         return ports;

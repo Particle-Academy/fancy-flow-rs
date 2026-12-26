@@ -547,6 +547,9 @@ impl<'a> Walk<'a> {
             let key = port_key(&edge.source, edge.source_port());
             if let Some(value) = self.port_values.get(&key) {
                 inputs.insert(edge.target_port(), value.clone());
+                if edge.target_handle.is_none() && !inputs.contains_key(&edge.source) {
+                    inputs.insert(edge.source.clone(), value.clone());
+                }
             }
         }
         inputs

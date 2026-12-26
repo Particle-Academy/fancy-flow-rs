@@ -227,6 +227,8 @@ impl Notifier for RecordingNotifier {
 /// whole graph with no network, no database and no clock — which is what makes
 /// the shared graph fixtures reproducible on four runtimes.
 pub struct ExecutorDeps {
+    /// Backs `llm_router`; defaults to the deterministic first declared route.
+    pub router: Rc<dyn crate::capabilities::LlmClient>,
     /// Backs `memory_store`.
     pub memory: Rc<dyn KeyValueStore>,
     /// Backs `data_store`.
@@ -246,6 +248,7 @@ pub struct ExecutorDeps {
 impl Default for ExecutorDeps {
     fn default() -> Self {
         Self {
+            router: Rc::new(crate::capabilities::FirstRouteClient),
             memory: Rc::new(MemoryKeyValueStore::new()),
             data: Rc::new(MemoryKeyValueStore::new()),
             http: Rc::new(EchoHttpClient::new()),

@@ -637,6 +637,7 @@ pub fn kind_ids_for(bare: &str) -> Vec<String> {
 #[must_use]
 pub fn executors(deps: &ExecutorDeps) -> ExecutorRegistry {
     let shared = Rc::new(ExecutorDeps {
+        router: Rc::clone(&deps.router),
         memory: Rc::clone(&deps.memory),
         data: Rc::clone(&deps.data),
         http: Rc::clone(&deps.http),
@@ -696,7 +697,10 @@ pub fn executors(deps: &ExecutorDeps) -> ExecutorRegistry {
             "llm_call",
             Rc::new(ai::LlmCall::new(Rc::clone(&deps.completions))),
         )
-        .bind("llm_router", Rc::new(ai::LlmRouter))
+        .bind(
+            "llm_router",
+            Rc::new(ai::LlmRouter::new(Rc::clone(&deps.router))),
+        )
         .bind(
             "tool_use",
             Rc::new(ai::ToolUse::new(Rc::clone(&deps.tools))),

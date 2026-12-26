@@ -56,6 +56,9 @@ let result = FlowRunner::new().run(&imported.graph, &executors, &RunOptions::new
 - `with_max_concurrent(n)` raises the per-run cap; `UNLIMITED_CONCURRENCY`
   (`0`) hands out the whole ready frontier.
 - Host capabilities: `LlmClient` and `WorkflowResolver` traits.
+- Supply a router through `ExecutorDeps::router`. `LlmClient::choose` receives route descriptions, complete inputs and authored options, and returns `LlmRouteChoice { port, reason }`. Existing port-only `choose_route` clients still work. The offline default always takes the first declared route; it never calls a model.
+- Router routes may be strings or `{port, description}` objects. The output carries `{route, reason, input}` on the chosen port. An unoffered choice warns and uses `fallback`, or the first declared route when fallback is disabled.
+- A subflow's `output` mode returns an `out` envelope, `stream` a `stream` envelope, and `both` the bare child outputs on the node's declared ports. Declare both ports for `both`. A nonempty `inputs` mapping seeds the named child nodes; otherwise every entry node receives the complete parent inputs. Handleless active edges also expose the predecessor's node ID; explicit handles do not add that alias.
 - `GraphPolicy` vets a graph that arrived over the wire.
 
 ## Traps

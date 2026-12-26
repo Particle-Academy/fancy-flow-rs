@@ -24,8 +24,58 @@ pub trait WorkflowResolver {
 /// the host decided — so a rules engine, a cached classifier and a frontier
 /// model all satisfy the same contract, and core never learns which one ran.
 pub trait LlmClient {
-    /// Choose one of `routes` for `input`, or `None` to fall through.
-    fn choose_route(&self, input: &str, routes: &[String]) -> Option<String>;
+    /// Legacy port-only decision. Existing hosts may keep implementing it.
+    fn choose_route(&self, _input: &str, _routes: &[String]) -> Option<String> {
+        None
+    }
+
+    /// Choose a route with its explanation and structured context.
+    ///
+    /// Override this for descriptions, complete inputs and host options. The
+    /// default adapts the original port-only client without breaking it.
+    fn choose(&self, request: &LlmRouteRequest) -> Option<LlmRouteChoice> {
+        let ports = request
+            .routes
+            .iter()
+            .map(|route| route.port.clone())
+            .collect::<Vec<_>>();
+        self.choose_route(&request.prompt, &ports)
+            .map(|port| LlmRouteChoice {
+                port,
+                reason: String::new(),
+            })
+    }
+}
+
+/// One authored route, including the description a host uses to decide.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LlmRoute {
+    /// Output port offered to the client.
+    pub port: String,
+    /// Optional human-readable route description.
+    pub description: Option<String>,
+}
+
+/// A provider-free routing request. Core performs no model call.
+#[derive(Debug, Clone)]
+pub struct LlmRouteRequest {
+    /// Authored prompt, or the complete inputs encoded as JSON.
+    pub prompt: String,
+    /// Every input, including upstream node aliases.
+    pub input: fancy_json::Map,
+    /// Nonblank routes in authored order.
+    pub routes: Vec<LlmRoute>,
+    /// Authored options, for example provider/model/system hints for a host.
+    pub options: fancy_json::Map,
+}
+
+/// A host decision and its explanation, carried with the routed value.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LlmRouteChoice {
+    /// Requested output port. An unoffered port is routed to the safe fallback.
+    pub port: String,
+    /// Explanation to retain in the run output.
+    pub reason: String,
 }
 
 /// A resolver holding a fixed set of workflows — enough for a test, and for a
@@ -87,12 +137,36 @@ pub fn llm_unavailable_message(node_id: &str) -> String {
 /// Every route name declared on a node, in order.
 #[must_use]
 pub fn declared_routes(routes: Option<&fancy_json::Value>) -> Vec<String> {
+    route_definitions(routes)
+        .into_iter()
+        .map(|route| route.port)
+        .collect()
+}
+
+/// Read string routes and `{port, description}` routes in authored order.
+#[must_use]
+pub fn route_definitions(routes: Option<&fancy_json::Value>) -> Vec<LlmRoute> {
     routes
         .and_then(fancy_json::Value::as_array)
         .map(|items| {
             items
                 .iter()
-                .filter_map(|item| item.as_str().map(alloc::string::ToString::to_string))
+                .filter_map(|item| {
+                    let port = item
+                        .as_str()
+                        .or_else(|| item.get("port").and_then(fancy_json::Value::as_str))?
+                        .trim();
+                    if port.is_empty() {
+                        return None;
+                    }
+                    Some(LlmRoute {
+                        port: String::from(port),
+                        description: item
+                            .get("description")
+                            .and_then(fancy_json::Value::as_str)
+                            .map(String::from),
+                    })
+                })
                 .collect()
         })
         .unwrap_or_default()
