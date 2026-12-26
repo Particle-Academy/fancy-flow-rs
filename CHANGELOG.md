@@ -10,6 +10,10 @@ promising otherwise until 1.0.
 
 ## [Unreleased]
 
+### Added
+
+- Test-only routing and subflow coverage from the pinned upcoming conformance fixtures, using the existing host workflow resolver and route client. Negative controls detect ignored inputs; runtime code and the released fixture pin are unchanged.
+
 ### Changed
 
 - `llm_router` now uses `ExecutorDeps::router`, with a deterministic `FirstRouteClient` default. Hosts can implement `LlmClient::choose` to inspect route descriptions and complete inputs and return a decision with a reason; existing `choose_route` implementations remain supported. Code constructing the old unit `LlmRouter` should use `LlmRouter::default()` or `LlmRouter::new(client)`, and explicit `ExecutorDeps` literals should supply `router` or use `..Default::default()`.
