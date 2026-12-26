@@ -2,7 +2,6 @@
 
 use fancy_conformance::{cases, equals, Case};
 use fancy_json::Value;
-use std::path::Path;
 
 #[path = "support/graph_run.rs"]
 mod graph_run;
@@ -16,8 +15,7 @@ const IDS: [&str; 5] = [
 ];
 
 fn rows() -> Vec<Case> {
-    let root = std::env::var("FANCY_FLOW_ROUTING_CONFORMANCE_ROOT").ok();
-    let selected: Vec<Case> = cases("flow/graph-runs", root.as_deref().map(Path::new))
+    let selected: Vec<Case> = cases("flow/graph-runs", None)
         .expect("required shared rows")
         .into_iter()
         .filter(|row| IDS.contains(&row.id()))

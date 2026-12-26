@@ -35,6 +35,9 @@ use fancy_flow::{
     FixedClock, FlowGraph, FlowRunner, NodeKindRegistry, RunEvent, RunIdentity, RunOptions,
 };
 
+#[path = "support/graph_host.rs"]
+mod graph_host;
+
 /// A LOCAL registry with the structural kinds, as every table specifies.
 fn local_kinds() -> NodeKindRegistry {
     let mut kinds = NodeKindRegistry::new();
@@ -260,8 +263,7 @@ fn the_coordinator_reports_every_run_diagnostic_the_table_pins() {
 fn parity(id: &str, input: &Value, expected: &Value) -> Result<Value, String> {
     let kinds = local_kinds();
     let graph = import(input, &kinds)?;
-    let deps = ExecutorDeps::default();
-    let executors = builtin::executors(&deps);
+    let executors = graph_host::executors(input, &kinds)?;
     let seeds = initial_inputs(input);
 
     let mut options = RunOptions::new();
@@ -331,7 +333,7 @@ fn the_durable_driver_agrees_with_the_single_process_run_on_every_golden_graph()
     .expect("the shared suite must load; a missing checkout is a FAILURE, not a skip");
 
     print!("[durable parity] ");
-    expect_green(&summary, 42);
+    expect_green(&summary, 47);
 
     // Not all verdicts may be failures: a table of graphs that all fail compares
     // no outputs at all.
@@ -340,7 +342,7 @@ fn the_durable_driver_agrees_with_the_single_process_run_on_every_golden_graph()
         .iter()
         .filter(|case| case.expected().get("ok").and_then(Value::as_bool) == Some(true))
         .count();
-    println!("[durable parity] {succeeding} of 42 rows compared outputs");
+    println!("[durable parity] {succeeding} of 47 rows compared outputs");
     assert!(succeeding >= 20, "only {succeeding} rows compared outputs");
 }
 
@@ -410,5 +412,5 @@ fn the_suites_are_the_ones_the_other_runtimes_assert() {
         cases("flow/run-diagnostics", None).expect("loads").len(),
         14
     );
-    assert_eq!(cases("flow/graph-runs", None).expect("loads").len(), 42);
+    assert_eq!(cases("flow/graph-runs", None).expect("loads").len(), 47);
 }

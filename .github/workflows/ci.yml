@@ -24,21 +24,8 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    env:
-      FANCY_FLOW_ROUTING_CONFORMANCE_ROOT: ${{ github.workspace }}/.conformance-072
     steps:
       - uses: actions/checkout@v6
-      - name: Check out pre-release routing fixtures
-        uses: actions/checkout@v6
-        with:
-          repository: Particle-Academy/fancy-conformance
-          ref: 41441c3b0593a765327e85d3c3e8bcb6d839a27f
-          path: .conformance-072
-          sparse-checkout: |
-            VERSION
-            suites/flow/graph-runs
-          sparse-checkout-cone-mode: false
-          persist-credentials: false
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy

@@ -12,10 +12,11 @@ promising otherwise until 1.0.
 
 ### Added
 
-- Test-only routing and subflow coverage from the pinned upcoming conformance fixtures, using the existing host workflow resolver and route client. Negative controls detect ignored inputs; runtime code and the released fixture pin are unchanged.
+- Test-only routing and subflow coverage from the released fancy-conformance 0.72.0 fixtures, using the existing host workflow resolver and route client. Negative controls detect ignored inputs; runtime code is unchanged.
 
 ### Changed
 
+- Tests: pin fancy-conformance v0.72.0, remove the temporary fixture checkout, and pass the row's workflow definitions and route choice to both the single-process and durable graph harnesses. Both run all 47 graph rows. No runtime change; nothing to do.
 - `llm_router` now uses `ExecutorDeps::router`, with a deterministic `FirstRouteClient` default. Hosts can implement `LlmClient::choose` to inspect route descriptions and complete inputs and return a decision with a reason; existing `choose_route` implementations remain supported. Code constructing the old unit `LlmRouter` should use `LlmRouter::default()` or `LlmRouter::new(client)`, and explicit `ExecutorDeps` literals should supply `router` or use `..Default::default()`.
 
 - Tests: the fancy-conformance pin moved from 0.70.0 to 0.71.0 (dev-only). No runtime change; nothing to do.

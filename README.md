@@ -67,13 +67,13 @@ Exactly as the other three do. No float touches a value.
 ## Parity is a test result, not a README claim
 
 Seven shared fixture tables from
-[`particle-academy/fancy-conformance`](https://github.com/Particle-Academy/fancy-conformance),
+[`particle-academy/fancy-conformance`](https://github.com/Particle-Academy/fancy-conformance) v0.72.0,
 loaded through its runner — **never transcribed into this repo**. Two of them are
 also driven through the durable coordinator:
 
 | suite | cases | what it pins |
 |---|---|---|
-| `flow/graph-runs` | 23 | whole-graph execution: the same document in, the same outputs out. Also run through `Coordinator::run_to_completion`, which must agree with the single-process run on every row |
+| `flow/graph-runs` | 47 | whole-graph execution: the same document in, the same outputs out. Also run through `Coordinator::run_to_completion`, which must agree with the single-process run on every row |
 | `flow/run-diagnostics` | 14 | the warnings for a graph that delivers nothing. Also run through the coordinator, where a skipped node's warning is delivered at the skip |
 | `flow/durable-dispatch` | 14 | a queued run hands out one node at a time by default; a paused gate keeps its slot |
 | `flow/kind-declaration-surface` | 19 (+1 skipped, with its reason) | what a node kind declares |
