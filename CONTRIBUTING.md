@@ -263,7 +263,7 @@ four tables" while the fifth was not being counted at all.
 
 **The fixture set is pinned by a git TAG, because `Cargo.lock` is not
 tracked.** This is a library, so the lock stays gitignored and the dependency
-line is the only pin there is: `fancy-conformance` is `tag = "v0.64.0"`, and
+line is the only pin there is: `fancy-conformance` is `tag = "v0.69.0"`, and
 `tests/conformance.rs` holds the same version as `PINNED_SUITE_VERSION`. It was
 `branch = "main"` until 2026-09-13, which meant a fresh clone and every CI run
 resolved whatever `main` was that day — two machines could assert against
