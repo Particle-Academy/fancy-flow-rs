@@ -12,7 +12,7 @@ promising otherwise until 1.0.
 
 ### Changed
 
-- Tests: the fancy-conformance pin moved from 0.64.0 to 0.69.0 (dev-only). No runtime change; nothing to do.
+- Tests: the fancy-conformance pin moved from 0.64.0 to 0.70.0 (dev-only). No runtime change; nothing to do.
 - **fancy-conformance pinned at v0.64.0 (was v0.32.0)**, the Cargo tag and
   `PINNED_SUITE_VERSION` together. Every table was re-run against the tag and
   nothing failed: `flow/graph-runs` grew from 31 to 42 rows, all passing in the
